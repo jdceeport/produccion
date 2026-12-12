@@ -51,6 +51,12 @@ function ramaDe_(id) {
   while (mas) { mas = false; filas.forEach(function (f) { if (fuera[String(f.padre)] && !fuera[String(f.id)]) { fuera[String(f.id)] = 1; mas = true; } }); }
   return Object.keys(fuera);
 }
+/* El último día que cada persona apuntó horas (para «🧹 Datos por completar») */
+function ultDiaReg_() {
+  var o = {};
+  leer_('Registros').forEach(function (r) { var e = String(r.email || '').toLowerCase().trim(), d = String(r.inicio || '').slice(0, 10); if (e && d && (!o[e] || d > o[e])) o[e] = d; });
+  return o;
+}
 function creados_() {
   var o = {};
   ['Tareas', 'Listas'].forEach(function (n) { var st = mem_(n); st.rows.forEach(function (f) { var id = String(f[st.cab.indexOf('id')] || ''); if (id && creadoPorMi_(n, id)) o[id] = 1; }); });

@@ -68,6 +68,8 @@ c = rep(c, "function moverFechas(lista, nodos) {\n  exigeJefe_();", "function mo
 c = rep(c, "function pasarAProduccion(tareaId, modeloId, nombre) {\n  exigeJefe_();", "function pasarAProduccion(tareaId, modeloId, nombre) {\n  exigeYo_();");
 // los textos que hablaban de la hoja de Google
 c = rep(c, "'Esa tarea no es tuya'", "'Esa tarea no está asignada a ti'", (c.split("'Esa tarea no es tuya'").length - 1));
+// 🧹 Datos por completar: el último día que cada persona apuntó horas
+c = rep(c, "  return { hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas,", "  return { ultDia: ultDiaReg_(), hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas,");
 
 const servidor = lee(B, 'web', 'servidor_ini.js') + '\n' + c + '\n' + lee(B, 'web', 'servidor_fin.js');
 const arranque = lee(B, 'web', 'arranque.js');
@@ -179,6 +181,35 @@ h = rep(h, "toast('🔄 Datos actualizados desde la hoja')", "toast('🔄 Datos 
 // la papelera de cada fila: solo a quien puede borrarla (el jefe o quien la creó)
 h = rep(h, `'<button class="act del" data-del="' + t.id + '" title="Borrar">🗑</button></span>' +`,
   `(JEFE || (S.creados || {})[t.id] ? '<button class="act del" data-del="' + t.id + '" title="Borrar">🗑</button>' : '') + '</span>' +`);
+// 📈 Previsión: pestaña nueva (la ven todos) · 🧹 Datos por completar en Visión General
+h = rep(h, "{ v: 'direccion', n: '🧭 Visión General' },", "{ v: 'direccion', n: '🧭 Visión General' }, { v: 'prevision', n: '📈 Previsión' },");
+h = rep(h, "function topDe(v) { return v === 'mio' || v === 'direccion' ||", "function topDe(v) { return v === 'mio' || v === 'direccion' || v === 'prevision' ||");
+h = rep(h, "    { k: 'direccion', v: 'direccion', n: '🧭 Visión General', c: '' },\n", "    { k: 'direccion', v: 'direccion', n: '🧭 Visión General', c: '' },\n    { k: 'prevision', v: 'prevision', n: '📈 Previsión', c: '' },\n");
+h = rep(h, "UI.vista === 'fases' || UI.vista === 'direccion' ||", "UI.vista === 'fases' || UI.vista === 'direccion' || UI.vista === 'prevision' ||");
+h = rep(h, "  if (UI.vista === 'direccion') { pintaDireccion(); return; }", "  if (UI.vista === 'direccion') { pintaDireccion(); return; }\n  if (UI.vista === 'prevision') { pintaPrevision(); return; }");
+h = rep(h, "  h += '<div class=\"drg2\">' + (hp || '') + he + '</div>';", "  h += dirCalidad(R);\n  h += '<div class=\"drg2\">' + (hp || '') + he + '</div>';");
+h = rep(h, "      var g = el.dataset.drgo;\n", "      var g = el.dataset.drgo;\n      if (g.indexOf('cal:') === 0) { calVer(g.slice(4)); return; }\n");
+h = rep(h, "});\n</script>\n</body>", "});\n" + lee(B, 'web', 'paneles.js') + "\n</script>\n</body>");
+h = rep(h, '</style>', `
+/* 🧹 datos por completar · 📈 previsión */
+.pvtop{margin-bottom:12px}.pvtop .drkpis{margin-bottom:0}
+.calv{font-size:12px;color:var(--ac);font-weight:600;flex:none}
+.callist{max-height:70vh;overflow:auto}.calg{margin:12px 0 4px;font-size:14px}
+.calt{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);margin-bottom:5px;font-size:14px}.calt[data-calt],.calt[data-caln]{cursor:pointer}.calt[data-calt]:hover,.calt[data-caln]:hover{background:#F3F4F8}.calt small{color:var(--tx2);font-size:12px}
+.pvcab{display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap}.pvcab b{font-size:15px}.pvpq{flex:1 1 220px}.pvfl{color:var(--tx2);width:14px;text-align:center}
+.pvtipo{font-size:11px;background:var(--acs);color:var(--ac);border-radius:999px;padding:1px 8px;font-weight:600}
+.pvp.rojo{border-left:4px solid var(--late)}.pvp.ambar,.pvp.parado,.pvp.sinfecha{border-left:4px solid #F59E0B}.pvp.verde{border-left:4px solid #16A34A}
+.pvdat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+.pvdat>div{display:flex;flex-direction:column;min-width:0}.pvdat small{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em}.pvdat b{font-size:17px;margin:1px 0}.pvdat span{font-size:12px;color:var(--tx2)}
+@media (max-width:640px){.pvdat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pvsvg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.pvgrid{stroke:var(--bd);stroke-width:1}.pvax{font-size:10px;fill:var(--tx2)}.pvb{font-weight:600;fill:var(--tx)}
+.pvhoy{stroke:var(--tx2);stroke-width:1;stroke-dasharray:2 3}.pvent{stroke:var(--tx);stroke-width:1.5}
+.pvreal{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.pvpt{fill:var(--ac);stroke:var(--card);stroke-width:2}
+.pvrit{stroke:var(--ac);stroke-width:2;stroke-dasharray:6 5;opacity:.75}.pvnec{stroke:var(--tx2);stroke-width:2;stroke-dasharray:1 4;stroke-linecap:round}
+.pvley{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--tx2);margin:2px 0 6px}.pvley span{display:flex;align-items:center;gap:5px}
+.pvley i{display:inline-block;width:20px;height:0;border-top:2px solid var(--ac)}.pvley i.lrit{border-top-style:dashed;opacity:.75}.pvley i.lnec{border-top:2px dotted var(--tx2)}
+</style>`);
 // arranque: primero entrar con Google
 h = rep(h, "var COPIA0 = leeCopia();\nif (COPIA0) { S = COPIA0; aplicaYo(); pinta(); }\nelse $('lista').innerHTML = '<div class=\"empty\"><div>⏳</div>Cargando tareas…</div>';\nrun('getData').then(setData);\n",
            "var COPIA0 = null;\n$('lista').innerHTML = '<div class=\"empty\"><div>⏳</div>Cargando tareas…</div>';\n" +

@@ -1510,7 +1510,7 @@ function panelDireccion(f) {
     .filter(p => p.email && p.activo);
   guardaCache_();
   if (hayCambios_()) bumpCache_();
-  return { hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas, abiertos: abiertos, ultimo: ultimo, per: per, hoyMin: red(hoyMin), hoyAntMin: red(hoyAntMin), revisar: revisar,
+  return { ultDia: ultDiaReg_(), hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas, abiertos: abiertos, ultimo: ultimo, per: per, hoyMin: red(hoyMin), hoyAntMin: red(hoyAntMin), revisar: revisar,
     periodo: { desde: pDesde || primerDia, hasta: pHasta, todo: !pDesde, min: red(perMin), antMin: red(perAntMin), antDesde: aDesde, antHasta: aHasta } };
 }
 /* Historial de tiempos de una tarea (y de sus subtareas). El jefe ve los de todos; un diseñador, solo los suyos y en sus tareas */
@@ -2948,6 +2948,12 @@ function ramaDe_(id) {
   var mas = true;
   while (mas) { mas = false; filas.forEach(function (f) { if (fuera[String(f.padre)] && !fuera[String(f.id)]) { fuera[String(f.id)] = 1; mas = true; } }); }
   return Object.keys(fuera);
+}
+/* El último día que cada persona apuntó horas (para «🧹 Datos por completar») */
+function ultDiaReg_() {
+  var o = {};
+  leer_('Registros').forEach(function (r) { var e = String(r.email || '').toLowerCase().trim(), d = String(r.inicio || '').slice(0, 10); if (e && d && (!o[e] || d > o[e])) o[e] = d; });
+  return o;
 }
 function creados_() {
   var o = {};

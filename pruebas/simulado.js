@@ -23,6 +23,22 @@
     registros: [{ id: 'r1', email: 'otro@x.es', persona: 'Otro Tres', tarea_id: 't2', cliente: '', proyecto: 'Cliente A', tarea: 'Montaje', inicio: d(-2) + ' 08:00:00', fin: d(-2) + ' 10:00:00', minutos: 120, origen: 'cronometro', revisar: false, nota: null, seccion: 'Cocina', lote: null, pos: 1 }],
     config: [{ clave: 'HoraParadaAuto', valor: '19:00', pos: 1 }]
   };
+  // proyectos de ejemplo para 📈 Previsión: un modelo, uno atrasado, uno justo y uno sin fecha
+  (function () {
+    var p = 100, tid = 1, rid = 1;
+    var lista = function (id, nombre, entrega) { DB.listas.push({ id: id, nombre: nombre, tipo: 'espacio', padre: null, orden: p, color: null, tablero: 'Diseño', inicio: null, entrega: entrega, inst_ini: null, inst_fin: null, pos: p++, creado_por: 'jefe@x.es' }); };
+    var tarea = function (lista, n, hechaHace, horas, resp) {
+      var id = 'x' + (tid++), hecha = hechaHace !== null;
+      DB.tareas.push({ id: id, padre: null, titulo: 'Tarea ' + n, notas: null, enlace: null, prioridad: 0, estado: hecha ? 'hecha' : 'pendiente', etiquetas: [], fecha: null, orden: tid, creada: '2026-10-01T10:00:00', actualizada: '2026-10-01T10:00:00',
+        completada: hecha ? d(-hechaHace) + 'T12:00:00' : null, origen: 'app', origen_id: null, fase: hecha ? 'Entregado' : 'Pendiente', tablero: 'Diseño', lista: lista, responsables: resp ? [resp] : [], prevista: null, incidencias: null, produccion: null, inicio: null, depende: [], pos: p++, creado_por: 'jefe@x.es' });
+      if (horas) DB.registros.push({ id: 'rx' + (rid++), email: 'otro@x.es', persona: 'Otro Tres', tarea_id: id, cliente: '', proyecto: '', tarea: 'Tarea ' + n, inicio: d(-(hechaHace || 3)) + ' 08:00:00', fin: d(-(hechaHace || 3)) + ' 09:00:00', minutos: horas * 60, origen: 'cronometro', revisar: false, nota: null, seccion: '', lote: null, pos: p++ });
+    };
+    lista('m1', 'Druni (Modelo)', null); for (var i = 0; i < 10; i++) tarea('m1', 'modelo ' + i, null, 0);
+    lista('pt', 'Druni Toledo', d(-5)); [40, 35, 33, 30, 28, 26, 21, 19, 14, 12, 9, 5].forEach(function (h, i) { tarea('pt', 'T' + i, h, 6, 'ope@x.es'); }); for (i = 0; i < 8; i++) tarea('pt', 'T abierta ' + i, null, i < 2 ? 3 : 0, 'ope@x.es');
+    lista('pd', 'Druni Madrid', d(30)); [6, 2].forEach(function (h, i) { tarea('pd', 'M' + i, h, 5); }); for (i = 0; i < 16; i++) tarea('pd', 'M abierta ' + i, null, 0);
+    lista('pc', 'Concept Cartagena', d(9)); [20, 4, 3].forEach(function (h, i) { tarea('pc', 'C' + i, h, 2, 'otro@x.es'); }); for (i = 0; i < 12; i++) tarea('pc', 'C abierta ' + i, null, 0, i < 6 ? 'otro@x.es' : null);
+    lista('ps', 'Concept Sevilla', null); for (i = 0; i < 6; i++) tarea('ps', 'S' + i, null, 0);
+  })();
   window.DB_SIMULADO = DB; window.LOG_SIMULADO = [];
   var posSig = 1000, idSig = 1000;
   function resp(st, cuerpo) { return Promise.resolve(new Response(cuerpo === undefined ? null : JSON.stringify(cuerpo), { status: st, headers: { 'Content-Type': 'application/json' } })); }
