@@ -2,6 +2,8 @@
 //   node build.js [carpeta de Apps Script]
 // Genera index.html, servidor.js y arranque.js. Si algo del original ha cambiado y no encaja, para con un aviso.
 'use strict';
+// Las librerías (supabase.js, xlsx.full.min.js) se sirven desde este repo, no desde cdn.jsdelivr.net:
+// algunos operadores españoles bloquean jsDelivr y la web no abría. Su huella SRI está en las etiquetas <script>.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const B = __dirname;
 const SRC = path.resolve(process.argv[2] || path.join(B, '..', 'produccion'));
@@ -224,8 +226,8 @@ h = rep(h, '</head>', `<meta name="theme-color" content="#4F46E5">
 .entrada .google{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E7EE;border-radius:12px;padding:12px 20px;font-weight:600;font-size:15px;box-shadow:0 2px 8px #0001;cursor:pointer}
 .entrada .sec{background:none;border:1px solid #E4E7EE;border-radius:10px;padding:8px 14px;cursor:pointer}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"></script>
+<script src="xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" defer></script>
 <script src="servidor.js?v=${v}"></script>
 <script src="arranque.js?v=${v}"></script>
 </head>`);
