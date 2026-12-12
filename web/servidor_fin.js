@@ -322,9 +322,11 @@ function escuchar_() {
   canal.subscribe(function (estado) { if (estado === 'CHANNEL_ERROR' || estado === 'TIMED_OUT') VIEJO_ = true; });
 }
 
+/* Lo que la página pida antes de entrar con Google espera a que se haya entrado (no da error) */
+var LISTO_OK_, LISTO_ = new Promise(function (ok) { LISTO_OK_ = ok; });
 return {
-  iniciar: function (conf, sb, alCambiar) { Object.assign(CONF, conf); CONF.email = String(CONF.email || '').toLowerCase().trim(); SB = sb; AL_CAMBIAR_ = alCambiar; VIEJO_ = true; escuchar_(); },
-  llamar: function (fn, args) { return enFila_(function () { return ejecutar_(fn, args || [], false); }); },
+  iniciar: function (conf, sb, alCambiar) { Object.assign(CONF, conf); CONF.email = String(CONF.email || '').toLowerCase().trim(); SB = sb; AL_CAMBIAR_ = alCambiar; VIEJO_ = true; escuchar_(); LISTO_OK_(); },
+  llamar: function (fn, args) { return LISTO_.then(function () { return enFila_(function () { return ejecutar_(fn, args || [], false); }); }); },
   viejo: function () { VIEJO_ = true; },
   _prueba: { aplicarCambio: aplicarCambio_, MEM: function () { return MEM_; }, RAW: function (n, L) { RAW_[n] = L; }, preparar: function () { preparar_(); var s = SALIDA_; SALIDA_ = []; return s; }, correos: function () { return CORREOS_; } }
 };

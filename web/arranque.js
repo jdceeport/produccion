@@ -59,7 +59,10 @@ function arrancarWeb(arranque) {
       arranque();
     });
   });
-  SBC.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') pantallaEntrarWeb(); });
+  SBC.auth.onAuthStateChange(function (ev) {
+    if (ev === 'SIGNED_OUT') pantallaEntrarWeb();
+    else if (ev === 'SIGNED_IN' && !YO_WEB) setTimeout(function () { if (!YO_WEB && $w('bG')) location.href = location.origin + location.pathname; }, 300);   // entró en otra pestaña
+  });
   var oculta = 0;   // si la página ha estado un buen rato en segundo plano, se lee todo fresco al volver
   document.addEventListener('visibilitychange', function () { if (document.hidden) oculta = Date.now(); else if (oculta && Date.now() - oculta > 5 * 60000) { SERVIDOR.viejo(); } });
 }
