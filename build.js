@@ -192,7 +192,9 @@ h = rep(h, "      var g = el.dataset.drgo;\n", "      var g = el.dataset.drgo;\n
 h = rep(h, "});\n</script>\n</body>", "});\n" + lee(B, 'web', 'paneles.js') + "\n</script>\n</body>");
 h = rep(h, '</style>', `
 /* 🧹 datos por completar · 📈 previsión */
-.pvtop{margin-bottom:12px}.pvtop .drkpis{margin-bottom:0}
+.pvtop{margin-bottom:12px}.pvk{cursor:pointer;transition:box-shadow .15s}.pvk:hover{border-color:#C9CFDB}.pvk.sel{box-shadow:0 0 0 2px var(--ac)}
+.pvfil{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--acs);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.pvvolver{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:120;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 4px 14px #4F46E555;cursor:pointer}.pvtop .drkpis{margin-bottom:0}
 .calv{font-size:12px;color:var(--ac);font-weight:600;flex:none}
 .callist{max-height:70vh;overflow:auto}.calg{margin:12px 0 4px;font-size:14px}
 .calt{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);margin-bottom:5px;font-size:14px}.calt[data-calt],.calt[data-caln]{cursor:pointer}.calt[data-calt]:hover,.calt[data-caln]:hover{background:#F3F4F8}.calt small{color:var(--tx2);font-size:12px}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/*build:1797098043*/(function(){try{var B="1797098043";fetch(location.pathname,{cache:"no-cache"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/\/\*build:(\d+)\*\//);if(m&&m[1]!==B&&sessionStorage.getItem("pe_rec")!==m[1]){sessionStorage.setItem("pe_rec",m[1]);location.reload()}}).catch(function(){})}catch(e){}})();</script>
+<script>/*build:1797098923*/(function(){try{var B="1797098923";fetch(location.pathname,{cache:"no-cache"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/\/\*build:(\d+)\*\//);if(m&&m[1]!==B&&sessionStorage.getItem("pe_rec")!==m[1]){sessionStorage.setItem("pe_rec",m[1]);location.reload()}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Producción Europea</title>
@@ -805,7 +805,9 @@ body.qrprint #qrp{display:block;position:fixed;inset:0;z-index:100;background:#f
 }
 
 /* 🧹 datos por completar · 📈 previsión */
-.pvtop{margin-bottom:12px}.pvtop .drkpis{margin-bottom:0}
+.pvtop{margin-bottom:12px}.pvk{cursor:pointer;transition:box-shadow .15s}.pvk:hover{border-color:#C9CFDB}.pvk.sel{box-shadow:0 0 0 2px var(--ac)}
+.pvfil{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--acs);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.pvvolver{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:120;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 4px 14px #4F46E555;cursor:pointer}.pvtop .drkpis{margin-bottom:0}
 .calv{font-size:12px;color:var(--ac);font-weight:600;flex:none}
 .callist{max-height:70vh;overflow:auto}.calg{margin:12px 0 4px;font-size:14px}
 .calt{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);margin-bottom:5px;font-size:14px}.calt[data-calt],.calt[data-caln]{cursor:pointer}.calt[data-calt]:hover,.calt[data-caln]:hover{background:#F3F4F8}.calt small{color:var(--tx2);font-size:12px}
@@ -833,8 +835,8 @@ body.qrprint #qrp{display:block;position:fixed;inset:0;z-index:100;background:#f
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<script src="servidor.js?v=8902f7ba"></script>
-<script src="arranque.js?v=8902f7ba"></script>
+<script src="servidor.js?v=98b90879"></script>
+<script src="arranque.js?v=98b90879"></script>
 </head>
 <body>
 <div class="entrada" id="entrada"><div style="font-size:54px">🎨</div><h1>Producción Europea</h1><p>Cargando…</p></div>
@@ -5861,21 +5863,25 @@ function pvGrafica(p) {
     '<div class="pvley"><span><i class="lreal"></i>Hecho</span>' + (p.abiertas && p.fin ? '<span><i class="lrit"></i>Al ritmo actual</span>' : '') + (p.abiertas && p.entrega && p.entrega > hoy ? '<span><i class="lnec"></i>Lo necesario para llegar</span>' : '') + '</div>';
 }
 function pvRitmoTxt(r) { var v = Math.round(r * 10) / 10; return String(v).replace('.', ',') + (v === 1 ? ' tarea/semana' : ' tareas/semana'); }
-var PV = { abierto: {} };
+var PV = { abierto: {}, filtro: '', volver: null };
+var PV_FILTROS = { verde: { e: ['verde'], n: '✅ Llegan a tiempo' }, no: { e: ['rojo', 'ambar'], n: '🚨 No llegan' }, parado: { e: ['parado'], n: '⏸ Parados' }, sinfecha: { e: ['sinfecha'], n: '❔ Sin fecha de entrega' } };
 function pintaPrevision() {
   var P = pvDatos(), hoy = S.hoy;
   var cuenta = function (e) { return P.filter(function (p) { return e.indexOf(p.estado) >= 0; }).length; };
-  var kpi = function (ico, lab, val, extra, cls) { return '<div class="drk' + (cls ? ' ' + cls : '') + '"><div class="drkl">' + ico + ' ' + lab + '</div><div class="drkv">' + val + '</div><div class="drks">' + (extra || '&nbsp;') + '</div></div>'; };
+  var kpi = function (k, ico, lab, val, extra, cls) { return '<div class="drk pvk' + (cls ? ' ' + cls : '') + (PV.filtro === k ? ' sel' : '') + '" data-pvf="' + k + '" title="' + (PV.filtro === k ? 'Pulsa para ver todos' : 'Pulsa para ver solo estos') + '"><div class="drkl">' + ico + ' ' + lab + '</div><div class="drkv">' + val + '</div><div class="drks">' + (extra || '&nbsp;') + '</div></div>'; };
   var vivos = P.filter(function (p) { return p.estado !== 'ok'; });
   var h = '<div class="pvtop"><div class="drtop"><b>📈 Previsión de proyectos</b><span style="flex:1"></span><span class="note" style="margin:0">Según el ritmo de las últimas ' + PV_SEM + ' semanas</span></div>';
   h += '<div class="drkpis">' +
-    kpi('✅', 'Llegan a tiempo', cuenta(['verde']), 'de ' + vivos.length + ' en marcha', cuenta(['verde']) ? 'bien' : '') +
-    kpi('🚨', 'No llegan', cuenta(['rojo', 'ambar']), cuenta(['rojo', 'ambar']) ? 'al ritmo actual o ya pasados' : 'ninguno', cuenta(['rojo']) ? 'mal' : cuenta(['ambar']) ? 'reg' : 'bien') +
-    kpi('⏸', 'Parados', cuenta(['parado']), 'nada terminado en ' + PV_SEM + ' semanas', cuenta(['parado']) ? 'reg' : 'bien') +
-    kpi('❔', 'Sin fecha de entrega', cuenta(['sinfecha']), 'no se puede saber si llegan', cuenta(['sinfecha']) ? 'reg' : 'bien') +
+    kpi('verde', '✅', 'Llegan a tiempo', cuenta(['verde']), 'de ' + vivos.length + ' en marcha', cuenta(['verde']) ? 'bien' : '') +
+    kpi('no', '🚨', 'No llegan', cuenta(['rojo', 'ambar']), cuenta(['rojo', 'ambar']) ? 'al ritmo actual o ya pasados' : 'ninguno', cuenta(['rojo']) ? 'mal' : cuenta(['ambar']) ? 'reg' : 'bien') +
+    kpi('parado', '⏸', 'Parados', cuenta(['parado']), 'nada terminado en ' + PV_SEM + ' semanas', cuenta(['parado']) ? 'reg' : 'bien') +
+    kpi('sinfecha', '❔', 'Sin fecha de entrega', cuenta(['sinfecha']), 'no se puede saber si llegan', cuenta(['sinfecha']) ? 'reg' : 'bien') +
     '</div></div>';
-  if (!vivos.length) h += '<div class="drc"><div class="drok">No hay proyectos en marcha.</div></div>';
-  vivos.forEach(function (p) {
+  var F = PV_FILTROS[PV.filtro];
+  var vista = F ? vivos.filter(function (p) { return F.e.indexOf(p.estado) >= 0; }) : vivos;
+  if (F) h += '<div class="pvfil"><span>Mostrando <b>' + F.n + '</b> · ' + pvPlural(vista.length, 'proyecto', 'proyectos') + '</span><button class="mini" data-pvf="">✕ Ver todos</button></div>';
+  if (!vista.length) h += '<div class="drc"><div class="drok">' + (F ? 'Ningún proyecto en este grupo.' : 'No hay proyectos en marcha.') + '</div></div>';
+  vista.forEach(function (p) {
     var dot = p.estado === 'verde' ? 'g' : p.estado === 'rojo' ? 'r' : 'a', abierto = PV.abierto[p.n.id] !== false;
     var datos = [];
     datos.push('<div><small>Avance</small><b>' + p.hechas + ' / ' + p.total + '</b><span>' + Math.round(p.pct * 100) + ' % de las tareas</span></div>');
@@ -5890,7 +5896,7 @@ function pintaPrevision() {
       '</div>';
   });
   var hechos = P.filter(function (p) { return p.estado === 'ok'; });
-  if (hechos.length) h += '<div class="drc"><div class="drh">✅ Terminados <em>' + hechos.length + '</em></div>' + hechos.map(function (p) { return '<div class="drrow clk" data-pvgo="' + esc(p.n.id) + '"><span class="drdot g"></span><span class="drw"><span class="drt">' + esc(p.n.nombre) + '</span><span class="drsub">' + p.total + ' tareas · ' + dirH(p.min) + '</span></span></div>'; }).join('') + '</div>';
+  if (hechos.length && !F) h += '<div class="drc"><div class="drh">✅ Terminados <em>' + hechos.length + '</em></div>' + hechos.map(function (p) { return '<div class="drrow clk" data-pvgo="' + esc(p.n.id) + '"><span class="drdot g"></span><span class="drw"><span class="drt">' + esc(p.n.nombre) + '</span><span class="drsub">' + p.total + ' tareas · ' + dirH(p.min) + '</span></span></div>'; }).join('') + '</div>';
   h += '<div class="drc"><div class="drh">ℹ️ Cómo se calcula</div><div class="drsub" style="white-space:normal;line-height:1.6">' +
     '<b>Ritmo</b>: tareas terminadas en las últimas ' + PV_SEM + ' semanas, dividido entre ' + PV_SEM + '. Cuentan las tareas que se trabajan (sin las que tienen subtareas).<br>' +
     '<b>Fin previsto</b>: las tareas que quedan, a ese ritmo. Si el equipo acelera o frena, la fecha se mueve.<br>' +
@@ -5898,8 +5904,20 @@ function pintaPrevision() {
     'Los modelos y los presupuestos no salen aquí.</div></div>';
   $('lista').innerHTML = '<div class="dir pv">' + h + '</div>';
   document.querySelectorAll('[data-pvt]').forEach(function (el) { el.onclick = function (e) { if (e.target.closest('[data-pvgo]')) return; var id = el.dataset.pvt; PV.abierto[id] = PV.abierto[id] === false; pintaPrevision(); }; });
-  document.querySelectorAll('[data-pvgo]').forEach(function (el) { el.onclick = function (e) { e.stopPropagation(); UI.vista = 'todo'; eligeNodo(el.dataset.pvgo); }; });
+  document.querySelectorAll('[data-pvf]').forEach(function (el) { el.onclick = function () { var k = el.dataset.pvf; PV.filtro = PV.filtro === k ? '' : k; pintaPrevision(); window.scrollTo(0, 0); }; });
+  document.querySelectorAll('[data-pvgo]').forEach(function (el) { el.onclick = function (e) { e.stopPropagation(); PV.volver = { y: window.scrollY }; UI.vista = 'todo'; eligeNodo(el.dataset.pvgo); }; });
 }
+// «← Volver a Previsión»: aparece al salir con 📁 Abrir y desaparece al volver o al cambiar de pestaña
+function pvBotonVolver() {
+  var b = document.getElementById('pvVolver');
+  if (UI.vista === 'prevision' || !PV.volver || topDe(UI.vista) !== 'proy') { if (b) b.remove(); if (UI.vista !== 'prevision' && topDe(UI.vista) !== 'proy') PV.volver = null; return; }
+  if (b) return;
+  b = document.createElement('button'); b.id = 'pvVolver'; b.className = 'pvvolver'; b.textContent = '← Volver a Previsión';
+  b.onclick = function () { var y = PV.volver ? PV.volver.y : 0; PV.volver = null; b.remove(); UI.vista = 'prevision'; pinta(); window.scrollTo(0, y); };
+  document.body.appendChild(b);
+}
+var pvPintaOrig_ = pinta;
+pinta = function () { var r = pvPintaOrig_.apply(this, arguments); try { pvBotonVolver(); } catch (e) {} return r; };
 
 </script>
 </body>

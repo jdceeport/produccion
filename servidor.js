@@ -3202,7 +3202,10 @@ function aplicarCambio_(tabla, ev) {
     st.rows.splice(id, 1); delete st.orig[kd]; st.n0 = st.rows.length; return true;
   }
   var row = ev.new || {};
-  var fila = st.cab.map(function (col) { return aCelda_(row[col], tipo_(def, col), col); });
+  // ⚠️ Supabase no manda las columnas largas que no han cambiado (p. ej. notas de más de ~2 KB):
+  // si una columna no viene en el aviso, se conserva la que ya teníamos (si no, la nota se quedaría vacía)
+  var i0 = busca(String(row[pk] == null ? '' : row[pk]).trim()), prev = i0 >= 0 ? st.rows[i0] : null;
+  var fila = st.cab.map(function (col, n) { return (prev && !(col in row)) ? prev[n] : aCelda_(row[col], tipo_(def, col), col); });
   var o = filaABase_(nombre, st.cab, fila); if (!o) return false;
   var k = String(o[pk]), ser = JSON.stringify(o);
   if (st.creador && row.creado_por !== undefined) st.creador[k] = row.creado_por || '';
