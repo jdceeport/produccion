@@ -3115,7 +3115,7 @@ function rest_(metodo, ruta, cuerpo, extra) {
 function bajarTabla_(nombre) {
   var def = DEF_[nombre];
   function trozo(desde) {
-    return rest_('GET', def.tabla + '?select=*&order=pos.asc', undefined, { 'Range-Unit': 'items', Range: desde + '-' + (desde + 999) })
+    return rest_('GET', def.tabla + '?select=*&order=pos.asc' + (def.pk ? ',' + def.pk + '.asc' : '')   /* desempate: si dos filas tienen el mismo pos, ninguna se pierde ni se repite entre trozos */, undefined, { 'Range-Unit': 'items', Range: desde + '-' + (desde + 999) })
       .then(function (t) { return JSON.parse(t || '[]'); });
   }
   function resto(desde, acum) { return trozo(desde).then(function (L) { acum = acum.concat(L); return L.length === 1000 ? resto(desde + 1000, acum) : acum; }); }
