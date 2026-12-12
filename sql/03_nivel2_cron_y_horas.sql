@@ -42,3 +42,9 @@ begin
   if tg_op = 'INSERT' then new.revisar := false; end if;
   return new;
 end $$;
+
+-- Permisos de funciones (aplicado como «nivel2_permisos_funciones»)
+-- la copia desde Apps Script (service_role) rellena creado_por con pe_email() y pasa por los disparadores
+grant execute on function public.pe_email(), public.pe_ahora(), public.pe_activo(), public.pe_es_jefe(), public.pe_es_mia(text) to service_role;
+-- la web comprueba al entrar quién eres (da error si no estás dado de alta en Personas)
+grant execute on function public.pe_yo() to authenticated;
