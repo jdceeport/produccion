@@ -194,7 +194,7 @@ h = rep(h, "      var g = el.dataset.drgo;\n", "      var g = el.dataset.drgo;\n
 h = rep(h, "});\n</script>\n</body>", "});\n" + lee(B, 'web', 'paneles.js') + "\n</script>\n</body>");
 h = rep(h, '</style>', `
 /* 🧹 datos por completar · 📈 previsión */
-.pvtop{margin-bottom:12px}.pvk{cursor:pointer;transition:box-shadow .15s}.pvk:hover{border-color:#C9CFDB}.pvk.sel{box-shadow:0 0 0 2px var(--ac)}
+.pvtop{margin-bottom:12px}.pvfrase{font-size:14px;line-height:1.55;margin:8px 0 2px;color:var(--tx)}.pvfrase b{font-weight:650}.pvfren{font-size:11px;background:#FEF3C7;color:#92400E;border-radius:999px;padding:1px 8px;font-weight:600}.pvhalo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}.pvk{cursor:pointer;transition:box-shadow .15s}.pvk:hover{border-color:#C9CFDB}.pvk.sel{box-shadow:0 0 0 2px var(--ac)}
 .pvfil{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--acs);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}
 .pvvolver{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:120;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;box-shadow:0 4px 14px #4F46E555;cursor:pointer}.pvtop .drkpis{margin-bottom:0}
 .calv{font-size:12px;color:var(--ac);font-weight:600;flex:none}
@@ -207,7 +207,7 @@ h = rep(h, '</style>', `
 .pvdat>div{display:flex;flex-direction:column;min-width:0}.pvdat small{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em}.pvdat b{font-size:17px;margin:1px 0}.pvdat span{font-size:12px;color:var(--tx2)}
 @media (max-width:640px){.pvdat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pvsvg{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
-.pvgrid{stroke:var(--bd);stroke-width:1}.pvax{font-size:10px;fill:var(--tx2)}.pvb{font-weight:600;fill:var(--tx)}
+.pvgrid{stroke:var(--bd);stroke-width:1}.pvax{font-size:11px;fill:var(--tx2)}.pvb{font-weight:600;fill:var(--tx)}
 .pvhoy{stroke:var(--tx2);stroke-width:1;stroke-dasharray:2 3}.pvent{stroke:var(--tx);stroke-width:1.5}
 .pvreal{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.pvpt{fill:var(--ac);stroke:var(--card);stroke-width:2}
 .pvrit{stroke:var(--ac);stroke-width:2;stroke-dasharray:6 5;opacity:.75}.pvnec{stroke:var(--tx2);stroke-width:2;stroke-dasharray:1 4;stroke-linecap:round}

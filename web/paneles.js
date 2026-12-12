@@ -89,6 +89,11 @@ function pvDatos() {
     var fin = abiertas && ritmo > 0 ? pvDia(hoy, Math.ceil(abiertas / ritmo * 7)) : (abiertas ? '' : hoy);
     var semRest = entrega ? Math.max(0, difDias(entrega, hoy)) / 7 : null;
     var necesario = entrega && abiertas ? (semRest > 0 ? abiertas / semRest : Infinity) : 0;
+    // ¿se ha frenado? las 2 últimas semanas van a menos de la mitad del ritmo de 4 semanas
+    var hace14 = pvDia(hoy, -13), reciente = hechasL.filter(function (t) { var d = diaHecha(t); return d >= hace14 && d <= hoy; }).length;
+    var ultHecha = hechasL.map(diaHecha).filter(Boolean).sort().pop() || '';
+    var diasSin = ultHecha ? difDias(hoy, ultHecha) : null;
+    var frenado = !!(abiertas && ritmo > 0 && reciente / 2 < ritmo * 0.5);
     var min = ts.reduce(function (s, t) { return s + ((S.horas || {})[t.id] || 0); }, 0);
     var estado, porque;
     if (!abiertas) { estado = 'ok'; porque = 'Terminado'; }
@@ -99,11 +104,12 @@ function pvDatos() {
       var margen = difDias(entrega, fin);
       estado = margen >= 0 ? 'verde' : margen >= -7 ? 'ambar' : 'rojo';
       porque = margen >= 0 ? 'Llega con ' + pvPlural(margen, 'día', 'días') + ' de margen' : 'Al ritmo actual acaba ' + pvPlural(-margen, 'día', 'días') + ' tarde';
+      if (frenado && estado === 'verde') { estado = 'ambar'; porque = 'Llegaría si recupera el ritmo, pero se ha frenado'; }
     }
     // cuántas se terminaron cada semana (para la gráfica)
     var porSem = {}; hechasL.forEach(function (t) { var d = diaHecha(t); if (d) { var l = pvLunes(d); porSem[l] = (porSem[l] || 0) + 1; } });
     return { n: n, tipo: tipoDe(n), ts: ts, total: total, hechas: hechas, abiertas: abiertas, pct: pct, ritmo: ritmo, ult: ult, entrega: entrega, fin: fin,
-      necesario: necesario, min: min, estado: estado, porque: porque, porSem: porSem };
+      necesario: necesario, min: min, estado: estado, porque: porque, porSem: porSem, reciente: reciente, diasSin: diasSin, frenado: frenado };
   });
   // horas: lo que suele costar un proyecto del mismo tipo (otros con al menos el 40 % hecho y horas apuntadas)
   P.forEach(function (p) {
@@ -119,7 +125,7 @@ function pvDatos() {
   return P;
 }
 function pvGrafica(p) {
-  var hoy = S.hoy, movil = window.innerWidth < 640, W = movil ? 360 : 640, H = movil ? 200 : 170, L = 30, R = 10, T = 14, B = 24;   // en el móvil, menos ancho para que la letra se lea
+  var hoy = S.hoy, ancho = (($('lista') || {}).clientWidth || 700) - 32, W = Math.max(300, Math.min(1600, ancho)), H = 190, L = 34, R = 12, T = 16, B = 24;   // tamaño real: la letra no crece en pantallas anchas
   var semanas = Object.keys(p.porSem).sort();
   var ini = semanas.length ? semanas[0] : pvLunes(hoy);
   if (difDias(hoy, ini) > 7 * 16) ini = pvLunes(pvDia(hoy, -7 * 16));   // como mucho 16 semanas atrás
@@ -147,8 +153,28 @@ function pvGrafica(p) {
   // lo hecho
   g += '<polyline class="pvreal" points="' + pts.map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ') + '"/>';
   g += pts.map(function (q) { return '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="4" class="pvpt"><title>Semana del ' + fechaTxtLarga(pvLunes(q[0])) + ': ' + pvPlural(q[2], 'tarea terminada', 'tareas terminadas') + ' · ' + q[1] + ' de ' + p.total + ' en total</title></circle>'; }).join('');
+  // etiquetas: dónde estamos hoy y adónde llevaría el ritmo
+  var ultP = pts[pts.length - 1];
+  if (ultP) g += '<text x="' + (X(ultP[0]) - 8).toFixed(1) + '" y="' + (Y(ultP[1]) - 10).toFixed(1) + '" class="pvax pvb pvhalo" text-anchor="end">hoy: ' + ultP[1] + ' de ' + p.total + '</text>';
+  if (p.abiertas && p.fin) { var xf2 = Math.min(X(p.fin), W - R), yf2 = p.fin > finX ? Y(p.hechas + (p.total - p.hechas) * (difDias(finX, hoy) / difDias(p.fin, hoy))) : Y(p.total);
+    g += '<text x="' + (xf2 - 4).toFixed(1) + '" y="' + (yf2 - 9).toFixed(1) + '" class="pvax pvhalo" text-anchor="end">' + (p.frenado ? 'si recupera ' : 'si sigue a ') + String(Math.round(p.ritmo * 10) / 10).replace('.', ',') + '/semana' + (p.fin <= finX ? ' → ' + fechaTxtLarga(p.fin) : ' → ' + fechaTxtLarga(p.fin) + ' ›') + '</text>'; }
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pvsvg" role="img" aria-label="Avance de ' + esc(p.n.nombre) + ': ' + p.hechas + ' de ' + p.total + ' tareas hechas">' + g + '</svg>' +
-    '<div class="pvley"><span><i class="lreal"></i>Hecho</span>' + (p.abiertas && p.fin ? '<span><i class="lrit"></i>Al ritmo actual</span>' : '') + (p.abiertas && p.entrega && p.entrega > hoy ? '<span><i class="lnec"></i>Lo necesario para llegar</span>' : '') + '</div>';
+    '<div class="pvley"><span><i class="lreal"></i>Hecho</span>' + (p.abiertas && p.fin ? '<span><i class="lrit"></i>' + (p.frenado ? 'Si recupera el ritmo de ' + PV_SEM + ' semanas' : 'Si sigue al ritmo actual') + '</span>' : '') + (p.abiertas && p.entrega && p.entrega > hoy ? '<span><i class="lnec"></i>Lo necesario para llegar</span>' : '') + '</div>';
+}
+function pvFrase(p) {
+  var hoy = S.hoy, f = [];
+  if (!p.abiertas) return 'Terminado: ' + pvPlural(p.total, 'tarea', 'tareas') + (p.min ? ' y ' + dirH(p.min) + ' apuntadas' : '') + '.';
+  if (p.entrega) { var d = difDias(p.entrega, hoy); f.push(d < 0 ? 'Debía entregarse el <b>' + fechaTxtLarga(p.entrega) + '</b> (hace ' + pvPlural(-d, 'día', 'días') + ').' : d === 0 ? 'Se entrega <b>hoy</b>.' : 'Se entrega el <b>' + fechaTxtLarga(p.entrega) + '</b> (dentro de ' + pvPlural(d, 'día', 'días') + ').'); }
+  else f.push('No tiene fecha de entrega.');
+  f.push('Faltan <b>' + p.abiertas + ' de ' + p.total + '</b> tareas.');
+  if (!p.ritmo) f.push(p.diasSin != null ? 'No se termina ninguna tarea desde hace ' + pvPlural(p.diasSin, 'día', 'días') + ', así que no se puede prever cuándo acabará.' : 'Aún no se ha terminado ninguna tarea, así que no se puede prever cuándo acabará.');
+  else {
+    if (p.frenado) f.push('<b>Se ha frenado:</b> ' + (p.diasSin >= 7 ? 'hace ' + pvPlural(p.diasSin, 'día', 'días') + ' que no se termina ninguna tarea.' : 'en las 2 últimas semanas solo se han terminado ' + p.reciente + '.') +
+      ' Si se volviera al ritmo de las últimas ' + PV_SEM + ' semanas (' + pvRitmoTxt(p.ritmo) + '), acabaría hacia el ' + fechaTxtLarga(p.fin) + '.');
+    else f.push('Al ritmo actual (' + pvRitmoTxt(p.ritmo) + ') acabaría hacia el <b>' + fechaTxtLarga(p.fin) + '</b>.');
+  }
+  if (p.entrega && p.entrega > hoy && p.necesario && p.necesario !== Infinity && (p.necesario > p.ritmo || p.frenado)) f.push('Para llegar a tiempo harían falta ' + pvRitmoTxt(p.necesario) + '.');
+  return f.join(' ');
 }
 function pvRitmoTxt(r) { var v = Math.round(r * 10) / 10; return String(v).replace('.', ',') + (v === 1 ? ' tarea/semana' : ' tareas/semana'); }
 var PV = { abierto: {}, filtro: '', volver: null };
@@ -174,11 +200,12 @@ function pintaPrevision() {
     var datos = [];
     datos.push('<div><small>Avance</small><b>' + p.hechas + ' / ' + p.total + '</b><span>' + Math.round(p.pct * 100) + ' % de las tareas</span></div>');
     datos.push('<div><small>Ritmo</small><b>' + pvRitmoTxt(p.ritmo) + '</b><span>' + (p.necesario && p.necesario !== Infinity ? 'harían falta ' + pvRitmoTxt(p.necesario) : p.necesario === Infinity ? 'la entrega ya ha pasado' : p.entrega ? '' : 'pon una fecha de entrega') + '</span></div>');
-    datos.push('<div><small>Fin previsto</small><b>' + (p.fin ? fechaTxtLarga(p.fin) : '—') + '</b><span>' + (p.entrega ? '🎯 entrega ' + fechaTxtLarga(p.entrega) : 'sin fecha de entrega') + '</span></div>');
+    datos.push('<div><small>' + (p.frenado ? 'Fin si recupera el ritmo' : 'Fin previsto') + '</small><b>' + (p.fin ? fechaTxtLarga(p.fin) : '—') + '</b><span>' + (p.entrega ? '🎯 entrega ' + fechaTxtLarga(p.entrega) : 'sin fecha de entrega') + '</span></div>');
     datos.push('<div><small>Horas</small><b>' + dirH(p.min) + '</b><span>' + (p.horasTipo ? 'uno parecido: ≈ ' + dirH(p.horasTipo) + ' en total' : p.horasPrev ? 'a este paso, ≈ ' + dirH(p.horasPrev) + ' en total' : p.min ? 'aún pronto para estimar' : 'nadie ha apuntado horas') + '</span></div>');
     h += '<div class="drc pvp ' + p.estado + '"><div class="pvcab" data-pvt="' + esc(p.n.id) + '"><span class="drdot ' + dot + '"></span><b>' + esc(p.n.nombre) + '</b>' +
       (p.tipo ? '<span class="pvtipo" title="Se compara con otros proyectos del mismo modelo">' + esc(p.tipo.nombre) + '</span>' : '') +
-      '<span class="drsub pvpq">' + esc(p.porque) + '</span><span style="flex:1"></span><button class="mini" data-pvgo="' + esc(p.n.id) + '" title="Ir al proyecto">📁 Abrir</button><span class="pvfl">' + (abierto ? '▾' : '▸') + '</span></div>' +
+      (p.frenado ? '<span class="pvfren" title="Las 2 últimas semanas van a menos de la mitad del ritmo">⚠️ Frenado</span>' : '') + '<span class="drsub pvpq">' + esc(p.porque) + '</span><span style="flex:1"></span><button class="mini" data-pvgo="' + esc(p.n.id) + '" title="Ir al proyecto">📁 Abrir</button><span class="pvfl">' + (abierto ? '▾' : '▸') + '</span></div>' +
+      '<div class="pvfrase">' + pvFrase(p) + '</div>' +
       (abierto ? '<div class="pvdat">' + datos.join('') + '</div>' + pvGrafica(p) +
         (p.horasTipo ? '<div class="drsub" style="white-space:normal">⏱ Comparado con ' + esc(p.pares.join(', ')) + ': lleva ' + dirH(p.min) + ', que es el ' + Math.round(p.min / p.horasTipo * 100) + ' % de lo que suele costar, con el ' + Math.round(p.pct * 100) + ' % de las tareas hechas.</div>' : '') : '') +
       '</div>';
