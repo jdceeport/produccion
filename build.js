@@ -73,6 +73,10 @@ c = rep(c, "'Esa tarea no es tuya'", "'Esa tarea no está asignada a ti'", (c.sp
 // 🧹 Datos por completar: el último día que cada persona apuntó horas
 c = rep(c, "  return { hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas,", "  return { ultDia: ultDiaReg_(), hoy: hoy, ahoraMs: ahora, lunes: lunes, mes1: mes1, personas: personas,");
 
+// 🔎 buscador mejorado (archivadas): ver web/buscador.js
+const BUSCADOR = require('./web/buscador.js');
+c = BUSCADOR.codigo(c, rep);
+
 const servidor = lee(B, 'web', 'servidor_ini.js') + '\n' + c + '\n' + lee(B, 'web', 'servidor_fin.js');
 const arranque = lee(B, 'web', 'arranque.js');
 escribe('servidor.js', servidor);
@@ -237,5 +241,7 @@ h = h.replace('<head>', '<head>\n<script>/*build:' + BUILD + '*/(function(){try{
   'fetch(location.pathname,{cache:"no-cache"}).then(function(r){return r.text()}).then(function(t){' +
   'var m=t.match(/\\/\\*build:(\\d+)\\*\\//);if(m&&m[1]!==B&&sessionStorage.getItem("pe_rec")!==m[1]){sessionStorage.setItem("pe_rec",m[1]);location.reload()}' +
   '}).catch(function(){})}catch(e){}})();</script>');
+// 🔎 buscador mejorado (varias palabras, "frase", -palabra, solo títulos, recientes): ver web/buscador.js
+h = BUSCADOR.pagina(h, rep);
 escribe('index.html', h);
 console.log('OK index.html ' + Math.round(h.length / 1024) + ' KB · servidor.js ' + Math.round(servidor.length / 1024) + ' KB');

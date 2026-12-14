@@ -2697,8 +2697,15 @@ function buscarArchivo(f) {
     const fc = (t.completada || t.archivada).slice(0, 10);
     if (fc < desde || fc > hasta) return false;
     if (!q) return true;
-    const txt = sinTildes(t.titulo + ' ' + t.notas + ' ' + t.etiquetas.join(' ') + ' ' + (hijas[t.id] || []).map(s => s.titulo).join(' ') + ' ' + (adj[t.id] || []).map(a => a.nombre).join(' '));
-    return q.split(/\s+/).every(p => txt.indexOf(p) >= 0);
+    // t: delante = solo en los títulos (de la tarea y de sus subtareas)
+    const soloTit = /^\s*t:\s*/i.test(q), qq = q.replace(/^\s*t:\s*/i, '');
+    const txt = soloTit ? sinTildes(t.titulo + ' ' + (hijas[t.id] || []).map(s => s.titulo).join(' '))
+      : sinTildes(t.titulo + ' ' + t.notas + ' ' + t.etiquetas.join(' ') + ' ' + (hijas[t.id] || []).map(s => s.titulo).join(' ') + ' ' + (adj[t.id] || []).map(a => a.nombre).join(' '));
+    // "frase exacta" entre comillas y -palabra para quitar lo que la tenga
+    const partes = [], re = /(-?)"([^"]*)"?|(\S+)/g; let m;
+    while ((m = re.exec(qq))) { let neg = !!m[1], w = m[2] !== undefined ? m[2] : m[3]; if (m[2] === undefined && w.length > 1 && w[0] === '-') { neg = true; w = w.slice(1); } w = w.replace(/"/g, '').replace(/\s+/g, ' ').trim(); if (w && w !== '-') partes.push({ w, neg }); }
+    const plano = txt.replace(/\s+/g, ' ');
+    return partes.every(p => (plano.indexOf(p.w) >= 0) !== p.neg);
   }).sort((a, b) => (b.completada || b.archivada).localeCompare(a.completada || a.archivada));
   return {
     total: lista.length,
